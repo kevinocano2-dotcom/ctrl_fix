@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes de Mantenimiento - QR</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .tab.active {
+            background: rgba(255,255,255,0.95);
+            color: #667eea;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            color: #333;
+            animation: slideUp 0.6s ease-out;
+            display: none;
+        }
+
+        .card.active {
+            display: block;
+        }
+
+        .qr-section {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .qr-container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            display: inline-block;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin: 20px 0;
+        }
+
+        #qrcode {
+            margin: 20px auto;
+        }
+
+        .qr-instructions {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .qr-instructions h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .qr-instructions ol {
+            padding-left: 20px;
+        }
+
+        .qr-instructions li {
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 0.95em;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+            margin-top: 10px;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .reports-section {
+            margin-top: 20px;
+        }
+
+        .reports-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .report-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .report-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .priority-high { border-left-color: #dc3545; }
+        .priority-medium { border-left-color: #ffc107; }
+        .priority-low { border-left-color: #28a745; }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .badge-high { background: #dc3545; color: white; }
+        .badge-medium { background: #ffc107; color: #333; }
+        .badge-low { background: #28a745; color: white; }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            color: #333;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            animation: slideInRight 0.5s ease-out;
+            z-index: 1000;
+        }
+
+        .notification.success {
+            border-left: 4px solid #28a745;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            color: white;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+
+            .notification {
+                left: 20px;
+                right: 20px;
+            }
+
+            .tab {
+                font-size: 0.9em;
+                padding: 12px;
+            }
+        }
+
+        .print-btn {
+            background: #28a745;
+            color: white;
+            margin-top: 10px;
+        }
+
+        .print-btn:hover {
+            background: #218838;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .tabs, .btn, .header p {
+                display: none;
+            }
+
+            .card {
+                box-shadow: none;
+                page-break-inside: avoid;
+            }
+
+            .qr-instructions {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 Sistema de Reportes</h1>
+            <p>Mantenimiento - Control de Fallas</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="cambiarTab('qr')">📱 Código QR</button>
+            <button class="tab" onclick="cambiarTab('form')">📝 Reportar</button>
+            <button class="tab" onclick="cambiarTab('admin')">👨‍💼 Administrar</button>
+        </div>
+
+        <!-- TAB QR -->
+        <div id="qr-tab" class="card active">
+            <div class="qr-section">
+                <h2>📱 Escanea el Código QR</h2>
+                <p style="color: #666; margin: 20px 0;">Los técnicos pueden escanear este código con su celular para acceder al formulario</p>
+                
+                <div class="qr-container">
+                    <div id="qrcode"></div>
+                    <p style="margin-top: 15px; font-weight: 600; color: #667eea;">Reportes de Mantenimiento</p>
+                </div>
+
+                <button onclick="imprimirQR()" class="btn print-btn">🖨️ Imprimir Código QR</button>
+
+                <div class="qr-instructions">
+                    <h3>📋 Instrucciones para Técnicos:</h3>
+                    <ol>
+                        <li><strong>Escanea el código QR</strong> con la cámara de tu celular</li>
+                        <li><strong>Se abrirá automáticamente</strong> esta página en tu navegador</li>
+                        <li><strong>Ve a la pestaña "Reportar"</strong> y llena el formulario</li>
+                        <li><strong>Envía el reporte</strong> - quedará guardado al instante</li>
+                    </ol>
+                    <p style="margin-top: 15px; color: #666;">
+                        💡 <strong>Tip:</strong> Puedes imprimir este código QR y pegarlo en el área de mantenimiento para fácil acceso.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB FORMULARIO -->
+        <div id="form-tab" class="card">
+            <h2 style="margin-bottom: 25px;">📝 Nuevo Reporte</h2>
+            <form id="reportForm">
+                <div class="form-group">
+                    <label>Nombre del Técnico *</label>
+                    <input type="text" id="nombre" required placeholder="Ej: Juan Pérez">
+                </div>
+
+                <div class="form-group">
+                    <label>Área/Línea *</label>
+                    <select id="area" required>
+                        <option value="">Seleccione...</option>
+                        <option value="Línea 1">Línea 1</option>
+                        <option value="Línea 2">Línea 2</option>
+                        <option value="Línea 3">Línea 3</option>
+                        <option value="Línea 4">Línea 4</option>
+                        <option value="Área de Ensamble">Área de Ensamble</option>
+                        <option value="Área de Pruebas">Área de Pruebas</option>
+                        <option value="Almacén">Almacén</option>
+                        <option value="Otra">Otra</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Tipo de Reporte *</label>
+                    <select id="tipo" required>
+                        <option value="">Seleccione...</option>
+                        <option value="Falla">Falla</option>
+                        <option value="Detalle">Detalle</option>
+                        <option value="Sugerencia">Sugerencia</option>
+                        <option value="Mejora">Mejora</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Prioridad *</label>
+                    <select id="prioridad" required>
+                        <option value="">Seleccione...</option>
+                        <option value="Alta">🔴 Alta - Urgente</option>
+                        <option value="Media">🟡 Media - Programable</option>
+                        <option value="Baja">🟢 Baja - Cuando sea posible</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Descripción del Reporte *</label>
+                    <textarea id="descripcion" required placeholder="Describa detalladamente la falla, detalle o sugerencia..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">📤 Enviar Reporte</button>
+            </form>
+        </div>
+
+        <!-- TAB ADMIN -->
+        <div id="admin-tab" class="card">
+            <h2 style="margin-bottom: 25px;">👨‍💼 Panel de Control</h2>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalReportes">0</div>
+                    <div class="stat-label">Total Reportes</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">
+                    <div class="stat-number" id="reportesAlta">0</div>
+                    <div class="stat-label">Alta Prioridad</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #28a745 0%, #218838 100%);">
+                    <div class="stat-number" id="reportesHoy">0</div>
+                    <div class="stat-label">Hoy</div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+                <button onclick="exportarCSV()" class="btn btn-secondary" style="flex: 1; min-width: 200px;">📥 Descargar CSV</button>
+                <button onclick="limpiarReportes()" class="btn btn-danger" style="flex: 1; min-width: 200px;">🗑️ Limpiar Todo</button>
+            </div>
+
+            <div class="reports-section">
+                <div class="reports-header">
+                    <h3>📋 Lista de Reportes</h3>
+                </div>
+                <div id="reportsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Librería QR Code -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <script>
+        let reportes = [];
+        let qrcode = null;
+
+        function inicializar() {
+            cargarReportes();
+            generarQR();
+            actualizarEstadisticas();
+        }
+
+        function generarQR() {
+            const url = window.location.href;
+            const qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = '';
+            
+            qrcode = new QRCode(qrContainer, {
+                text: url,
+                width: 256,
+                height: 256,
+                colorDark: "#667eea",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        function imprimirQR() {
+            window.print();
+        }
+
+        function cambiarTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab + '-tab').classList.add('active');
+            
+            if (tab === 'admin') {
+                actualizarEstadisticas();
+                mostrarReportes();
+            }
+        }
+
+        function cargarReportes() {
+            const stored = localStorage.getItem('reportesMantenimiento');
+            if (stored) {
+                reportes = JSON.parse(stored);
+            }
+        }
+
+        function guardarReportes() {
+            localStorage.setItem('reportesMantenimiento', JSON.stringify(reportes));
+        }
+
+        document.getElementById('reportForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const reporte = {
+                id: Date.now(),
+                fecha: new Date().toLocaleString('es-MX'),
+                timestamp: Date.now(),
+                nombre: document.getElementById('nombre').value,
+                area: document.getElementById('area').value,
+                tipo: document.getElementById('tipo').value,
+                prioridad: document.getElementById('prioridad').value,
+                descripcion: document.getElementById('descripcion').value
+            };
+
+            reportes.unshift(reporte);
+            guardarReportes();
+            
+            this.reset();
+            mostrarNotificacion('✅ Reporte enviado correctamente');
+            actualizarEstadisticas();
+        });
+
+        function mostrarReportes() {
+            const lista = document.getElementById('reportsList');
+
+            if (reportes.length === 0) {
+                lista.innerHTML = '<p style="text-align: center; color: #999; padding: 40px;">No hay reportes registrados aún</p>';
+                return;
+            }
+
+            lista.innerHTML = reportes.map(r => `
+                <div class="report-item priority-${r.prioridad.toLowerCase()}">
+                    <div class="report-header">
+                        <div>
+                            <strong>${r.nombre}</strong> - ${r.area}
+                            <br><small style="color: #666;">📅 ${r.fecha}</small>
+                        </div>
+                        <div>
+                            <span class="badge badge-${r.prioridad.toLowerCase()}">${r.prioridad}</span>
+                            <span class="badge" style="background: #6c757d; color: white; margin-left: 5px;">${r.tipo}</span>
+                        </div>
+                    </div>
+                    <p style="margin-top: 10px; line-height: 1.6;">${r.descripcion}</p>
+                </div>
+            `).join('');
+        }
+
+        function actualizarEstadisticas() {
+            const hoy = new Date().toDateString();
+            const reportesHoy = reportes.filter(r => 
+                new Date(r.timestamp).toDateString() === hoy
+            ).length;
+            const reportesAlta = reportes.filter(r => r.prioridad === 'Alta').length;
+
+            document.getElementById('totalReportes').textContent = reportes.length;
+            document.getElementById('reportesAlta').textContent = reportesAlta;
+            document.getElementById('reportesHoy').textContent = reportesHoy;
+        }
+
+        function exportarCSV() {
+            if (reportes.length === 0) {
+                alert('No hay reportes para exportar');
+                return;
+            }
+
+            const headers = ['ID', 'Fecha', 'Técnico', 'Área/Línea', 'Tipo', 'Prioridad', 'Descripción'];
+            const csvContent = [
+                headers.join(','),
+                ...reportes.map(r => [
+                    r.id,
+                    `"${r.fecha}"`,
+                    `"${r.nombre}"`,
+                    `"${r.area}"`,
+                    `"${r.tipo}"`,
+                    `"${r.prioridad}"`,
+                    `"${r.descripcion.replace(/"/g, '""')}"`
+                ].join(','))
+            ].join('\n');
+
+            const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', `reportes_mantenimiento_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            mostrarNotificacion('📥 Archivo CSV descargado correctamente');
+        }
+
+        function limpiarReportes() {
+            if (confirm('⚠️ ¿Estás seguro? Esto eliminará TODOS los reportes permanentemente.')) {
+                if (confirm('Esta acción no se puede deshacer. ¿Continuar?')) {
+                    reportes = [];
+                    guardarReportes();
+                    mostrarReportes();
+                    actualizarEstadisticas();
+                    mostrarNotificacion('🗑️ Todos los reportes han sido eliminados');
+                }
+            }
+        }
+
+        function mostrarNotificacion(mensaje) {
+            const notif = document.createElement('div');
+            notif.className = 'notification success';
+            notif.textContent = mensaje;
+            document.body.appendChild(notif);
+
+            setTimeout(() => {
+                notif.style.animation = 'slideInRight 0.5s ease-out reverse';
+                setTimeout(() => notif.remove(), 500);
+            }, 3000);
+        }
+
+        inicializar();
+    </script>
+</body>
+</html>
